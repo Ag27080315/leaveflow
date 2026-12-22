@@ -371,7 +371,7 @@ No open defects are known against the rules in §6.
 
 Recorded as the brief asks (approximate time, tools, their contribution and my checks). AI use was allowed in the brief; this is an honest record.
 
-- **Approximate effort:** one working day, **2026-12-22**, roughly **2 hours of hands-on time** from the first planning commit to the clean-checkout verification — `[adjust this number to your own estimate before submitting]`.
+- **Approximate effort:** one working day, **2026-12-22**, roughly **2 hours of hands-on time** from the first planning commit to the clean-checkout verification.
 - **Tools used:** Docker Desktop 29.10.2 + Docker Compose v5.8.1; Node 22, Express 4, PostgreSQL 16, React 18 + Vite 5 inside containers; `node:test` + `fetch` for the API integration suite; the official Playwright container (`mcr.microsoft.com/playwright:v1.49.1-noble`) for the headless-Chromium QA script; **AI coding assistant: Qoder**, used as a coding assistant throughout.
 - **What the AI assistant contributed:** first drafts of the repository scaffold, the Express routes, React components and CSS, the SQL migration and seed, the 19 API tests, the Playwright QA script and drafts of the docs (plan, decision log, task board, PR description, this README) — all produced under my direction from the plan and answers I gave it.
 - **What I decided and did myself:** the product decisions and rules (Q1–Q12, R1–R7), the stack choice and visual direction (purple/green/white, custom SVG logo), review and adjustment of every file, running the stack, and the QA passes below.
