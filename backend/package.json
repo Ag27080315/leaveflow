@@ -1,0 +1,23 @@
+{
+  "name": "leaveflow-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "LeaveFlow API — sessions, leave requests, manager decisions and team balances",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "migrate": "node src/migrate.js",
+    "seed": "node src/seed.js",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}
