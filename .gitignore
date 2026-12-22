@@ -1,0 +1,10 @@
+# dependencies and build output
+node_modules/
+dist/
+
+# local environment (compose ships with safe defaults; copy .env.example if you need to override)
+.env
+
+# logs / OS noise
+*.log
+.DS_Store
