@@ -9,6 +9,7 @@ import { createSession, destroySession, requireAuth, requireRole, verifyCredenti
 
 const LEAVE_TYPES = ['annual', 'sick', 'unpaid'];
 const MAX_REASON_LENGTH = 500;
+const MAX_COMMENT_LENGTH = 500;
 
 export const app = express();
 app.disable('x-powered-by');
@@ -130,12 +131,12 @@ app.get('/api/me/summary', requireAuth, requireRole('employee'), async (req, res
 
 app.get('/api/leave-requests', requireAuth, async (req, res, next) => {
   try {
-    // Employees are scoped to their own rows on the server; managers will see everything
-    // once the review flow is enabled on the feature branch.
-    const { rows } = await pool.query(
-      requestSelectSql('WHERE r.user_id = $1 ORDER BY r.created_at DESC, r.id DESC'),
-      [req.user.id]
-    );
+    // Employees are scoped to their own rows on the server; managers can see every request.
+    const scopedToEmployee = req.user.role !== 'manager';
+    const order = 'ORDER BY r.created_at DESC, r.id DESC';
+    const { rows } = scopedToEmployee
+      ? await pool.query(requestSelectSql(`WHERE r.user_id = $1 ${order}`), [req.user.id])
+      : await pool.query(requestSelectSql(order));
     res.json({ requests: rows.map(toPublicRequest) });
   } catch (err) {
     next(err);
@@ -256,6 +257,109 @@ app.post('/api/leave-requests/:id/cancel', requireAuth, requireRole('employee'),
       return full[0];
     });
     res.json({ request: toPublicRequest(updated) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------- Leave requests: manager decision ----------
+
+app.post('/api/leave-requests/:id/decision', requireAuth, requireRole('manager'), async (req, res, next) => {
+  try {
+    const id = parseRequestId(req.params.id);
+    const body = req.body ?? {};
+    const decision = typeof body.decision === 'string' ? body.decision.trim().toLowerCase() : '';
+    const comment = typeof body.comment === 'string' ? body.comment.trim() : '';
+
+    if (!['approved', 'rejected'].includes(decision)) {
+      throw new HttpError(400, 'VALIDATION', 'Decision must be "approved" or "rejected".');
+    }
+    if (comment.length > MAX_COMMENT_LENGTH) {
+      throw new HttpError(400, 'VALIDATION', `Comment must be ${MAX_COMMENT_LENGTH} characters or fewer.`);
+    }
+    if (decision === 'rejected' && comment.length === 0) {
+      throw new HttpError(400, 'COMMENT_REQUIRED', 'Please add a short reason so the employee understands the rejection.');
+    }
+
+    const updated = await withTransaction(async (client) => {
+      const { rows } = await client.query('SELECT * FROM leave_requests WHERE id = $1 FOR UPDATE', [id]);
+      const request = rows[0];
+      if (!request) throw new HttpError(404, 'NOT_FOUND', 'Leave request not found.');
+      if (request.user_id === req.user.id) {
+        throw new HttpError(403, 'FORBIDDEN', 'You cannot decide your own leave request.');
+      }
+      if (request.status !== 'pending') {
+        throw new HttpError(
+          409,
+          'ALREADY_DECIDED',
+          `This request is already ${request.status} and cannot be changed.`
+        );
+      }
+
+      if (decision === 'approved' && request.leave_type === 'annual') {
+        // Re-check the balance at approval time: other requests may have been approved since submission.
+        const { rows: employeeRows } = await client.query(
+          'SELECT id, annual_allowance_days FROM users WHERE id = $1 FOR UPDATE',
+          [request.user_id]
+        );
+        const allowance = employeeRows[0].annual_allowance_days;
+        const { rows: sums } = await client.query(
+          `SELECT COALESCE(SUM(working_days), 0)::int AS used
+             FROM leave_requests
+            WHERE user_id = $1 AND leave_type = 'annual' AND status = 'approved' AND id <> $2`,
+          [request.user_id, request.id]
+        );
+        const used = sums[0].used;
+        if (used + request.working_days > allowance) {
+          throw new HttpError(
+            409,
+            'INSUFFICIENT_ALLOWANCE',
+            `Approving this request would exceed the employee's annual allowance (${used} of ${allowance} day(s) already approved). Reject it or ask the employee to resubmit a shorter request.`
+          );
+        }
+      }
+
+      await client.query(
+        `UPDATE leave_requests
+            SET status = $2, decision_comment = $3, decided_by = $4, decided_at = now(), updated_at = now()
+          WHERE id = $1`,
+        [id, decision, comment || null, req.user.id]
+      );
+      const { rows: full } = await client.query(requestSelectSql('WHERE r.id = $1'), [id]);
+      return full[0];
+    });
+
+    res.json({ request: toPublicRequest(updated) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------- Manager: team overview ----------
+
+app.get('/api/team', requireAuth, requireRole('manager'), async (req, res, next) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT u.id, u.name, u.email, u.annual_allowance_days,
+              COALESCE(SUM(r.working_days) FILTER (WHERE r.leave_type = 'annual' AND r.status = 'approved'), 0)::int AS used,
+              COALESCE(SUM(r.working_days) FILTER (WHERE r.leave_type = 'annual' AND r.status = 'pending'), 0)::int AS pending
+         FROM users u
+         LEFT JOIN leave_requests r ON r.user_id = u.id
+        WHERE u.role = 'employee'
+        GROUP BY u.id
+        ORDER BY u.name ASC`
+    );
+    res.json({
+      employees: rows.map((row) => ({
+        id: row.id,
+        name: row.name,
+        email: row.email,
+        allowanceDays: row.annual_allowance_days,
+        usedDays: row.used,
+        pendingDays: row.pending,
+        availableDays: row.annual_allowance_days - row.used - row.pending,
+      })),
+    });
   } catch (err) {
     next(err);
   }
