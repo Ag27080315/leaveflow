@@ -1,0 +1,128 @@
+
+> leaveflow-api@1.0.0 test
+> node --test test/*.test.js
+
+TAP version 13
+# Subtest: health endpoint reports ok with a reachable database
+ok 1 - health endpoint reports ok with a reachable database
+  ---
+  duration_ms: 15.002959
+  type: 'test'
+  ...
+# Subtest: signed-out requests are rejected with 401
+ok 2 - signed-out requests are rejected with 401
+  ---
+  duration_ms: 14.595708
+  type: 'test'
+  ...
+# Subtest: login rejects a wrong password and an unknown email with the same generic message
+ok 3 - login rejects a wrong password and an unknown email with the same generic message
+  ---
+  duration_ms: 92.394208
+  type: 'test'
+  ...
+# Subtest: seeded employees and manager can sign in and read their own profile
+ok 4 - seeded employees and manager can sign in and read their own profile
+  ---
+  duration_ms: 203.203959
+  type: 'test'
+  ...
+# Subtest: role separation is enforced by the API, not just the UI
+ok 5 - role separation is enforced by the API, not just the UI
+  ---
+  duration_ms: 7.484834
+  type: 'test'
+  ...
+# Subtest: request input is validated before anything is saved
+ok 6 - request input is validated before anything is saved
+  ---
+  duration_ms: 10.219833
+  type: 'test'
+  ...
+# Subtest: employee creates a 5-day annual request and sees it as pending
+ok 7 - employee creates a 5-day annual request and sees it as pending
+  ---
+  duration_ms: 9.887666
+  type: 'test'
+  ...
+# Subtest: overlapping pending or approved requests are rejected with 409
+ok 8 - overlapping pending or approved requests are rejected with 409
+  ---
+  duration_ms: 5.7795
+  type: 'test'
+  ...
+# Subtest: employees cannot see or cancel another employee’s request
+ok 9 - employees cannot see or cancel another employee’s request
+  ---
+  duration_ms: 3.294459
+  type: 'test'
+  ...
+# Subtest: employee can cancel their own pending request once
+ok 10 - employee can cancel their own pending request once
+  ---
+  duration_ms: 7.713416
+  type: 'test'
+  ...
+# Subtest: manager sees every request and the team balance overview
+ok 11 - manager sees every request and the team balance overview
+  ---
+  duration_ms: 2.980167
+  type: 'test'
+  ...
+# Subtest: manager rejects with a required note and the employee sees the outcome
+ok 12 - manager rejects with a required note and the employee sees the outcome
+  ---
+  duration_ms: 6.659625
+  type: 'test'
+  ...
+# Subtest: decided requests are final: no re-deciding and no cancelling
+ok 13 - decided requests are final: no re-deciding and no cancelling
+  ---
+  duration_ms: 2.132667
+  type: 'test'
+  ...
+# Subtest: manager approves a pending request, the note is saved and the balance updates
+ok 14 - manager approves a pending request, the note is saved and the balance updates
+  ---
+  duration_ms: 5.846417
+  type: 'test'
+  ...
+# Subtest: a request larger than the available annual balance is rejected at creation
+ok 15 - a request larger than the available annual balance is rejected at creation
+  ---
+  duration_ms: 7.972792
+  type: 'test'
+  ...
+# Subtest: approval re-checks the allowance against the employee’s current balance
+ok 16 - approval re-checks the allowance against the employee’s current balance
+  ---
+  duration_ms: 32.625708
+  type: 'test'
+  ...
+# Subtest: sick and unpaid leave are approved without touching the annual balance
+ok 17 - sick and unpaid leave are approved without touching the annual balance
+  ---
+  duration_ms: 5.543667
+  type: 'test'
+  ...
+# Subtest: unknown request ids and malformed JSON return proper errors
+ok 18 - unknown request ids and malformed JSON return proper errors
+  ---
+  duration_ms: 5.824792
+  type: 'test'
+  ...
+# Subtest: logout invalidates the stored session
+ok 19 - logout invalidates the stored session
+  ---
+  duration_ms: 69.384709
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 569.883083

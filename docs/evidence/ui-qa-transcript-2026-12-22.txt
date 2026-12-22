@@ -1,0 +1,37 @@
+PASS | UI-01 | Login screen renders | expected: hero heading about time off | actual: Time off, without the back-and-forth.
+SCREENSHOT | 01-login.png
+PASS | UI-02 | Wrong password shows generic error | expected: Incorrect email or password. | actual: Incorrect email or password.
+PASS | UI-03 | Agylen signs in and sees dashboard | expected: greeting + seeded requests table | actual: visible
+SCREENSHOT | 02-employee-dashboard.png
+PASS | UI-04 | Live working-day hint | expected: 5 working days will be requested. | actual: 5 working days will be requested.
+SCREENSHOT | 03-employee-form-filled.png
+PASS | UI-05 | Submit creates pending request | expected: success banner mentioning 5 working days | actual: Request submitted for 1 Mar – 5 Mar 2027 (5 working days). It is now awaiting your manager's decision.
+PASS | UI-06 | Balance reserves pending days | expected: pending approval now 8 days (seed 3 + 5) | actual: PENDING APPROVAL 8 days Held until a decision is made
+SCREENSHOT | 04-employee-request-submitted.png
+PASS | UI-07 | Overlapping request rejected by API message | expected: message mentions overlap | actual: These dates overlap an existing pending request (2027-03-01 to 2027-03-05).
+SCREENSHOT | 05-employee-overlap-error.png
+PASS | UI-08 | Weekend-only range flagged live | expected: no working days hint | actual: These dates contain no working days (Monday–Friday).
+PASS | UI-09 | Weekend-only submit blocked in UI | expected: asks for at least one working day | actual: Pick a date range with at least one working day (Monday–Friday).
+PASS | UI-10 | Manager sees review queue | expected: 3 pending cards (2 seed + 1 new) | actual: 3
+PASS | UI-11 | Team overview lists employees | expected: 2 team cards | actual: 2
+SCREENSHOT | 06-manager-dashboard.png
+PASS | UI-12 | Reject without a note is blocked | expected: asks for a short reason | actual: Add a short reason before rejecting — the employee will see it.
+SCREENSHOT | 07-manager-reject-requires-note.png
+PASS | UI-13 | Reject with note succeeds | expected: banner says Rejected Agylen and shows dates | actual: Rejected Agylen's annual leave for 1 Mar – 5 Mar 2027 (5 working days). Agylen can see this decision and your note.
+SCREENSHOT | 08-manager-after-reject.png
+PASS | UI-14 | Approve with note succeeds | expected: banner says Approved Nizam, queue shrinks to 1 | actual: ok
+SCREENSHOT | 09-manager-after-approve.png
+PASS | UI-15 | Status filter works | expected: Approved filter shows 2 rows | actual: 2 rows
+SCREENSHOT | 10-manager-filter-approved.png
+PASS | UI-16 | Employee sees saved rejection + manager note after signing back in | expected: Rejected + Launch week note | actual: 1 Mar – 5 Mar 2027 Spring break with family Submitted 22 Dec 2026, 08:02 Annual leave 5 Rejected Launch week — please pick the following week instead. Maeva · 22 Dec 2026, 08:02 
+PASS | UI-17 | Balance released after rejection | expected: pending approval back to 3 days | actual: PENDING APPROVAL 3 days Held until a decision is made
+SCREENSHOT | 11-employee-sees-rejection-note.png
+PASS | UI-18 | Nizam sees saved approval + manager note | expected: Approved + enjoy the wedding note | actual: 5 Jan – 7 Jan 2027 Cousin's wedding. Submitted 20 Dec 2026, 14:05 Annual leave 3 Approved Approved — enjoy the wedding! Maeva · 22 Dec 2026, 08:02 
+SCREENSHOT | 12-employee-nizam-approved.png
+PASS | UI-19 | Signed-in session survives a page reload | expected: dashboard shown after reload | actual: visible
+NOTE | 3 browser resource log line(s) ignored (network responses to intentional 4xx checks), 0 attached below
+NOTE | resource: Failed to load resource: the server responded with a status of 401 (Unauthorized)
+NOTE | resource: Failed to load resource: the server responded with a status of 401 (Unauthorized)
+NOTE | resource: Failed to load resource: the server responded with a status of 409 (Conflict)
+PASS | UI-20 | No uncaught JS or page errors in the browser | expected: 0 JS/page errors | actual: 0 JS/page errors
+SUMMARY | failures=0
