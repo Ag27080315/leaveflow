@@ -1,0 +1,72 @@
+Clean-checkout verification — 2026-12-22T08:06:48Z
+Simulates a reviewer on a fresh machine: nothing left from the dev stack (containers + db volume removed first).
+
+$ docker compose down -v --remove-orphans   (in the development copy, to free the project name, ports and volume)
+time="2026-12-22T12:06:48+04:00" level=warning msg="jobs of project \"leaveflow\" not removed: the engine's jobs extension is enabled but not ready: write unix ->/Users/nizamboodoo/.docker/run/docker.sock: write: broken pipe"
+
+$ git clone --branch main "/Users/nizamboodoo/Documents/Qoder/2026-12-22/34532177" /tmp/lf-clean-checkout
+cloned HEAD: 8aad931 docs: README with setup guide, QA record and effort/AI disclosure; add browser QA script
+files tracked: 61
+
+$ cd /tmp/lf-clean-checkout && ./scripts/start.sh
+ Container leaveflow-frontend-1 Creating 
+ Container leaveflow-frontend-1 Created 
+ Container leaveflow-db-1 Starting 
+ Container leaveflow-db-1 Started 
+ Container leaveflow-db-1 Waiting 
+ Container leaveflow-db-1 Healthy 
+ Container leaveflow-backend-1 Starting 
+ Container leaveflow-backend-1 Started 
+ Container leaveflow-backend-1 Waiting 
+ Container leaveflow-backend-1 Healthy 
+ Container leaveflow-frontend-1 Starting 
+ Container leaveflow-frontend-1 Started 
+ Container leaveflow-db-1 Waiting 
+ Container leaveflow-backend-1 Waiting 
+ Container leaveflow-frontend-1 Waiting 
+ Container leaveflow-backend-1 Healthy 
+ Container leaveflow-db-1 Healthy 
+ Container leaveflow-frontend-1 Healthy 
+
+Ready:
+  Web app : http://localhost:3000
+  API     : http://localhost:4000/api/health
+
+Demo accounts (synthetic, password: DemoPass123!):
+  Agylen (employee) : agylen@grubbs.test
+  Nizam  (employee) : nizam@grubbs.test
+  Maeva  (manager)  : maeva@grubbs.test
+
+Run the automated API tests against this fresh database:
+  docker compose exec backend npm test
+
+$ docker compose ps
+SERVICE    IMAGE                STATUS
+backend    leaveflow-backend    Up 8 seconds (healthy)
+db         postgres:16-alpine   Up 14 seconds (healthy)
+frontend   leaveflow-frontend   Up 3 seconds (healthy)
+
+$ curl -s http://localhost:4000/api/health
+   {"status":"ok","database":"up","time":"2026-12-22T08:07:05.792Z"}
+$ curl -s http://localhost:3000/  (app HTML through nginx)
+   http=200 bytes=582
+$ curl -s http://localhost:3000/api/health  (API through the nginx proxy)
+{"status":"ok","database":"up","time":"2026-12-22T08:07:05.812Z"}  -> http=200
+
+Sign in as the manager through the fresh clone's web proxy:
+   POST http://localhost:3000/api/auth/login -> HTTP 200
+   user: Maeva / manager
+   GET /api/leave-requests -> 4 requests seeded, 2 pending
+   GET /api/team -> Agylen used=5 pending=3 available=12, Nizam used=0 pending=3 available=17
+
+Migration + seed log lines from the backend container:
+   backend-1  | [migrate] applied 001_init.sql
+   backend-1  | [migrate] database is up to date
+   backend-1  | [seed] inserted 4 sample leave requests
+   backend-1  | [api] LeaveFlow API listening on port 4000
+
+Cleanup: remove the temporary clone's containers and volume
+ Volume leaveflow_db_data Removed 
+ Network leaveflow_default Removed 
+
+RESULT: PASS — a fresh clone of main came up healthy with one command, migrated and seeded a new database, and served a manager sign-in and the seeded data through the web proxy.

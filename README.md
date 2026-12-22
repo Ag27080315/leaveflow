@@ -277,9 +277,10 @@ docker compose exec backend npm test
 # 2) Browser QA (20 checks, saves the 12 screenshots) — uses the Playwright container, not a project dependency
 ./scripts/reset-db.sh
 docker run --rm --add-host=host.docker.internal:host-gateway \
-  -v "$PWD/docs/evidence/screenshots":/evidence -v "$PWD/scripts":/work -w /work \
+  -v "$PWD/docs/evidence/screenshots":/evidence -v "$PWD/scripts":/src:ro \
   -e APP_URL=http://host.docker.internal:3000 -e OUT_DIR=/evidence \
-  mcr.microsoft.com/playwright:v1.49.1-noble node qa-ui.mjs \
+  mcr.microsoft.com/playwright:v1.49.1-noble \
+  sh -c "mkdir -p /work && cp /src/qa-ui.mjs /work/ && cd /work && npm install --no-save playwright@1.49.1 && node qa-ui.mjs" \
   | tee docs/evidence/ui-qa-transcript-2026-12-22.txt
 
 # 3) Leave the demo in its clean seeded state

@@ -23,13 +23,13 @@ PASS | UI-14 | Approve with note succeeds | expected: banner says Approved Nizam
 SCREENSHOT | 09-manager-after-approve.png
 PASS | UI-15 | Status filter works | expected: Approved filter shows 2 rows | actual: 2 rows
 SCREENSHOT | 10-manager-filter-approved.png
-PASS | UI-16 | Employee sees saved rejection + manager note after signing back in | expected: Rejected + Launch week note | actual: 1 Mar – 5 Mar 2027 Spring break with family Submitted 22 Dec 2026, 08:02 Annual leave 5 Rejected Launch week — please pick the following week instead. Maeva · 22 Dec 2026, 08:02 
+PASS | UI-16 | Employee sees saved rejection + manager note after signing back in | expected: Rejected + Launch week note | actual: 1 Mar – 5 Mar 2027 Spring break with family Submitted 22 Dec 2026, 08:08 Annual leave 5 Rejected Launch week — please pick the following week instead. Maeva · 22 Dec 2026, 08:08 
 PASS | UI-17 | Balance released after rejection | expected: pending approval back to 3 days | actual: PENDING APPROVAL 3 days Held until a decision is made
 SCREENSHOT | 11-employee-sees-rejection-note.png
-PASS | UI-18 | Nizam sees saved approval + manager note | expected: Approved + enjoy the wedding note | actual: 5 Jan – 7 Jan 2027 Cousin's wedding. Submitted 20 Dec 2026, 14:05 Annual leave 3 Approved Approved — enjoy the wedding! Maeva · 22 Dec 2026, 08:02 
+PASS | UI-18 | Nizam sees saved approval + manager note | expected: Approved + enjoy the wedding note | actual: 5 Jan – 7 Jan 2027 Cousin's wedding. Submitted 20 Dec 2026, 14:05 Annual leave 3 Approved Approved — enjoy the wedding! Maeva · 22 Dec 2026, 08:08 
 SCREENSHOT | 12-employee-nizam-approved.png
 PASS | UI-19 | Signed-in session survives a page reload | expected: dashboard shown after reload | actual: visible
-NOTE | 3 browser resource log line(s) ignored (network responses to intentional 4xx checks), 0 attached below
+NOTE | 3 browser resource log line(s) ignored (network responses to intentional 4xx checks):
 NOTE | resource: Failed to load resource: the server responded with a status of 401 (Unauthorized)
 NOTE | resource: Failed to load resource: the server responded with a status of 401 (Unauthorized)
 NOTE | resource: Failed to load resource: the server responded with a status of 409 (Conflict)

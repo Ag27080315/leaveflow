@@ -19,8 +19,8 @@ The git history shows when each change landed; commits are referenced where usef
 | T10 | Automated API tests | `node --test` suite (19 tests) covering auth, roles, validation, overlap, balance, approve/reject/cancel, conflicts, logout | T8 | Done | 12:18 Planned → 12:24 Done (19/19 pass; fixed `npm test` script for Node 22, see DEF-02) |
 | T11 | Self-review + PR #1 | Branch reviewed against rules, PR description with validation evidence (`docs/pull-requests/PR-001.md`), merged to main with `--no-ff` | T8, T9, T10 | Done | 12:24 Planned → 12:30 Self-review complete → 12:32 Merged (`--no-ff`) |
 | T12 | QA run (UI + API + restart) | QA table rows filled with actual results; transcripts + 12 screenshots saved under `docs/evidence/` | T7, T9, T10 | Done | 12:20 Planned → 12:40 UI 20/20, API 19/19 → 12:42 Persistence check FAILED (502 after backend restart, DEF-03) → fixed nginx, re-ran: PASS, UI re-run 20/20 |
-| T13 | README + handover | Setup guide, decision log, rules, QA record, defects, effort/AI disclosure, evidence links | T12 | In progress | 12:42 Planned → 12:44 In progress |
-| T14 | Clean-checkout verification | Fresh `git clone` in temp dir follows README verbatim and comes up healthy | T13 | Planned | |
+| T13 | README + handover | Setup guide, decision log, rules, QA record, defects, effort/AI disclosure, evidence links | T12 | Done | 12:42 Planned → 12:44 In progress → 12:56 Done (`8aad931`) |
+| T14 | Clean-checkout verification | Fresh `git clone` in temp dir follows README verbatim and comes up healthy | T13 | Done | 12:56 Planned → 13:07 PASS (`docs/evidence/clean-checkout-2026-12-22.txt`); temp clone + volume removed afterwards |
 
 ## Defects found during this delivery
 
