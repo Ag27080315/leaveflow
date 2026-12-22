@@ -3,6 +3,7 @@ import { api, ApiError } from './api.js';
 import { LoginPage } from './components/LoginPage.jsx';
 import { AppHeader } from './components/AppHeader.jsx';
 import { EmployeeView } from './components/EmployeeView.jsx';
+import { ManagerView } from './components/ManagerView.jsx';
 
 export default function App() {
   const [phase, setPhase] = useState('loading');
@@ -74,12 +75,7 @@ export default function App() {
       <AppHeader user={user} onLogout={handleLogout} />
       <main className="page">
         {user.role === 'manager' ? (
-          <div className="card">
-            <div className="card-body">
-              <h1>Manager review queue</h1>
-              <p>The review queue is added on the feature branch.</p>
-            </div>
-          </div>
+          <ManagerView user={user} onUnauthorized={handleUnauthorized} />
         ) : (
           <EmployeeView user={user} onUnauthorized={handleUnauthorized} />
         )}

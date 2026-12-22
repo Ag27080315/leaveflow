@@ -1,0 +1,34 @@
+Persistence check — 2026-12-22T08:01:58Z
+Goal: data and sessions survive normal container restarts (nothing is kept only in browser memory).
+
+1) Sign in as Agylen through the frontend proxy (http://localhost:3000/api/auth/login)
+   HTTP 200
+   user: Agylen / employee
+
+2) Create an annual leave request 2027-02-08 .. 2027-02-10 as Agylen
+   HTTP 201
+   created request id=5 status=pending
+
+3) Record balance and request counts before restart
+   summary: {'allowanceDays': 20, 'usedDays': 5, 'pendingDays': 6, 'availableDays': 9}
+   requests (total pending): 3 2
+
+4) Restart backend and database containers (docker compose restart backend db)
+   waited ~5s for containers to report healthy
+   proxy health via frontend: {"status":"ok","database":"up","time":"2026-12-22T08:02:04.563Z"}
+
+5) Reuse the SAME session cookie after restart
+   GET /api/auth/me -> HTTP 200
+   signed in as: Agylen / employee
+   summary after restart: {'allowanceDays': 20, 'usedDays': 5, 'pendingDays': 6, 'availableDays': 9}
+   requests (total pending) after restart: 3 2
+   request id=5 still present: True -> 2027-02-08 to 2027-02-10 / pending / Persistence check request.
+
+6) Confirm the database volume backing the data (docker compose ps / docker volume ls)
+SERVICE    STATUS
+backend    Up 5 seconds (healthy)
+db         Up 5 seconds (healthy)
+frontend   Up 9 seconds (healthy)
+volume: leaveflow_db_data
+
+RESULT: PASS — session and leave data survived a backend + database container restart.
