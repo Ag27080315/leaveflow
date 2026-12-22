@@ -5,7 +5,7 @@ $ docker compose down -v --remove-orphans   (in the development copy, to free th
 time="2026-12-22T12:06:48+04:00" level=warning msg="jobs of project \"leaveflow\" not removed: the engine's jobs extension is enabled but not ready: write unix ->/Users/nizamboodoo/.docker/run/docker.sock: write: broken pipe"
 
 $ git clone --branch main "/Users/nizamboodoo/Documents/Qoder/2026-12-22/34532177" /tmp/lf-clean-checkout
-cloned HEAD: 8aad931 docs: README with setup guide, QA record and effort/AI disclosure; add browser QA script
+cloned HEAD: f934608 docs: README with setup guide, QA record and effort/AI disclosure; add browser QA script
 files tracked: 61
 
 $ cd /tmp/lf-clean-checkout && ./scripts/start.sh
