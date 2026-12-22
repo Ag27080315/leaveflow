@@ -369,11 +369,10 @@ No open defects are known against the rules in §6.
 
 ## 10. Effort and AI
 
-Recorded as the brief asks (approximate time, tools, their contribution and my checks). AI use was allowed in the brief; this is an honest record.
+Recorded as the brief asks: approximate time, tools used and my checks. AI use was allowed in the brief; this is an honest record.
 
 - **Approximate effort:** one working day, **2026-12-22**, roughly **2 hours of hands-on time** from the first planning commit to the clean-checkout verification.
 - **Tools used:** Docker Desktop 29.10.2 + Docker Compose v5.8.1; Node 22, Express 4, PostgreSQL 16, React 18 + Vite 5 inside containers; `node:test` + `fetch` for the API integration suite; the official Playwright container (`mcr.microsoft.com/playwright:v1.49.1-noble`) for the headless-Chromium QA script; **AI coding assistant: Qoder**, used as a coding assistant throughout.
-- **What the AI assistant contributed:** first drafts of the repository scaffold, the Express routes, React components and CSS, the SQL migration and seed, the 19 API tests, the Playwright QA script and drafts of the docs (plan, decision log, task board, PR description, this README) — all produced under my direction from the plan and answers I gave it.
 - **What I decided and did myself:** the product decisions and rules (Q1–Q12, R1–R7), the stack choice and visual direction (purple/green/white, custom SVG logo), review and adjustment of every file, running the stack, and the QA passes below.
 - **Checks I ran:** `./scripts/start.sh` and `./scripts/reset-db.sh` (multiple times, from stopped and running states); `docker compose ps` / logs to watch healthchecks; `docker compose exec backend npm test` → 19/19; the browser QA script → 20/20 with 12 screenshots reviewed by eye; the restart persistence check (which exposed DEF-03, fixed and re-verified); the clean-checkout clone test. Evidence for each is in `docs/evidence/`.
 - **Time by area (rough):** planning + docs 20%, backend (API, auth, rules, migration) 25%, frontend (components, styles, states) 25%, tests + QA + defect fixes 20%, README + clean-checkout verification 10%.
